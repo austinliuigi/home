@@ -122,11 +122,14 @@ local function get_todo_heading_line_idxs()
   local tree = vim.treesitter.get_parser():parse()[1]
 
   -- TODO: generalize to non-norg filetyeps
-  local title_node = get_first_capture_node("(heading1 title: (paragraph_segment) @title)", tree)
-  local event_heading_node =
-    get_first_capture_node('(heading2 title: (paragraph_segment) @events (#eq? @events "Events"))', tree)
-  local task_heading_node =
-    get_first_capture_node('(heading2 title: (paragraph_segment) @tasks (#eq? @tasks "Tasks"))', tree)
+  -- local title_node = get_first_capture_node("(heading1 title: (paragraph_segment) @title)", tree)
+  -- local event_heading_node =
+  --   get_first_capture_node('(heading2 title: (paragraph_segment) @events (#eq? @events "Events"))', tree)
+  -- local task_heading_node =
+  --   get_first_capture_node('(heading2 title: (paragraph_segment) @tasks (#eq? @tasks "Tasks"))', tree)
+  local title_node = get_first_capture_node('(heading "=" (text) @title)', tree)
+  local event_heading_node = get_first_capture_node('(heading "==" (text) @events (#eq? @events "Events"))', tree)
+  local task_heading_node = get_first_capture_node('(heading "==" (text) @tasks (#eq? @tasks "Tasks"))', tree)
 
   local title_heading_line_idx = title_node:start()
   local event_heading_line_idx = event_heading_node:start()
@@ -559,7 +562,7 @@ local function todo_bake_recurrences()
 
   local next_task_line_idx = task_heading_line_idx + 2
   for _, task_reminder in ipairs(task_recurrences) do
-    local new_line = "- ( ) " .. task_reminder
+    local new_line = "- [ ] " .. task_reminder
     local line_exists = false
     for _, line in ipairs(vim.api.nvim_buf_get_lines(bufnr, 0, -1, true)) do
       if vim.trim(line):gsub("%- %(.%) ", "") == vim.trim(new_line):gsub("%- %(.%) ", "") then
@@ -576,7 +579,7 @@ local function todo_bake_recurrences()
 
   local next_event_line_idx = event_heading_line_idx + 2
   for _, event_reminder in ipairs(event_recurrences) do
-    local new_line = "- ( ) " .. event_reminder
+    local new_line = "- [ ] " .. event_reminder
     local line_exists = false
     for _, line in ipairs(vim.api.nvim_buf_get_lines(bufnr, 0, -1, true)) do
       if vim.trim(line):gsub("%- %(.%) ", "") == vim.trim(new_line):gsub("%- %(.%) ", "") then
@@ -626,8 +629,8 @@ local function todo_bake_recurrences()
       local events = vim.api.nvim_buf_get_lines(bufnr, events_start_line_idx, events_end_line_idx, true)
 
       table.sort(events, function(e1, e2)
-        local start_time_str_1 = e1:match("%%(%d+:%d%d%a%a).*%%$")
-        local start_time_str_2 = e2:match("%%(%d+:%d%d%a%a).*%%$")
+        local start_time_str_1 = e1:match(": (%d+:%d%d%a%a).*$")
+        local start_time_str_2 = e2:match(": (%d+:%d%d%a%a).*$")
 
         local start_time_1 = time_str_to_num(start_time_str_1)
         local start_time_2 = time_str_to_num(start_time_str_2)
@@ -637,8 +640,8 @@ local function todo_bake_recurrences()
         end
 
         -- NOTE: for events without an end time, this captures the start time
-        local end_time_str_1 = e1:match("%%.*(%d+:%d%d%a%a)%%$")
-        local end_time_str_2 = e2:match("%%.*(%d+:%d%d%a%a)%%$")
+        local end_time_str_1 = e1:match(": .*(%d+:%d%d%a%a)$")
+        local end_time_str_2 = e2:match(": .*(%d+:%d%d%a%a)$")
 
         local end_time_1 = time_str_to_num(end_time_str_1)
         local end_time_2 = time_str_to_num(end_time_str_2)
