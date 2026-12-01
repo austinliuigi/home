@@ -31,7 +31,7 @@
     pkgs.wlr-randr
     pkgs.lshw
     pkgs.dmidecode
-    pkgs.gparted
+    # pkgs.gparted
     pkgs.udiskie
 
     pkgs.gthumb

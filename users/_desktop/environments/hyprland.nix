@@ -18,6 +18,8 @@
     };
   };
 
+  services.hyprpolkitagent.enable = true;
+
   modules = {
     scripts = {
       battery.enable = true;
