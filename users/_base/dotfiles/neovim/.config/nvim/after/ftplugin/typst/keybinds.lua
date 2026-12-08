@@ -58,8 +58,62 @@ local function mark_list(marker, linenr)
   end
 end
 
+local function mark_list_tree(marker)
+  local root = vim.treesitter.get_parser(0, "typst"):parse()[1]:root()
+  local cursor = vim.api.nvim_win_get_cursor(0)
+  local line = vim.api.nvim_get_current_line()
+  local row = cursor[1] - 1
+  local col = math.max(cursor[2], (line:find("%S") or 1) - 1)
+  local node = root:descendant_for_range(row, col, row, col + 1)
+  while node and node:type() ~= "item" do
+    node = node:parent()
+  end
+  if not node then
+    return
+  end
+
+  local function status(item)
+    local row = item:start()
+    local line = vim.api.nvim_buf_get_lines(0, row, row + 1, false)[1]
+    return line:match("^%s*%- %[(.)%]")
+  end
+  if not status(node) then
+    return
+  end
+
+  -- mark the given node and any children nodes
+  local function visit(item, new_marker)
+    if item:type() == "item" and new_marker then
+      mark_list(new_marker, item:start() + 1)
+    end
+    local item_status = status(item)
+    local all_done = not item_status or item_status == "x"
+    for child in item:iter_children() do
+      if child:type() == "item" and not visit(child, new_marker) then
+        all_done = false
+      end
+    end
+    return all_done
+  end
+
+  visit(node, marker)
+
+  -- update ancestors
+  node = node:parent()
+  while node and node:type() == "item" do
+    local all_done = true
+    for child in node:iter_children() do
+      if child:type() == "item" and not visit(child) then
+        all_done = false
+      end
+    end
+    mark_list(all_done and "x" or " ", node:start() + 1)
+    node = node:parent()
+  end
+end
+
 vim.keymap.set({ "n" }, "<CR>", function()
-  mark_list("x")
+  mark_list_tree("x")
 end, { buffer = 0, noremap = true })
 
 vim.keymap.set({ "x" }, "<CR>", function()
@@ -75,7 +129,7 @@ vim.keymap.set({ "x" }, "<CR>", function()
 end, { buffer = 0, noremap = true })
 
 vim.keymap.set({ "n" }, "<leader><CR>", function()
-  mark_list(" ")
+  mark_list_tree(" ")
 end, { buffer = 0, noremap = true })
 
 vim.keymap.set({ "x" }, "<leader><CR>", function()

@@ -101,22 +101,6 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
   desc = "Set relative number line for help windows",
 })
 
--- Notes
-vim.api.nvim_create_autocmd("BufWritePre", {
-  callback = function()
-    vim.print("pre")
-    -- vim.uv.sleep(5000)
-  end,
-  pattern = { "*.typ" },
-})
-
-vim.api.nvim_create_autocmd("BufWritePre", {
-  callback = function()
-    vim.print("post")
-  end,
-  pattern = { "*.typ" },
-})
-
 if vim.fn.executable("zoxide") == 1 then
   vim.api.nvim_create_autocmd("DirChanged", {
     group = vim.api.nvim_create_augroup("ZoxideAdd", { clear = true }),
@@ -125,3 +109,19 @@ if vim.fn.executable("zoxide") == 1 then
     end,
   })
 end
+
+-- Notes
+-- vim.api.nvim_create_autocmd("BufWritePre", {
+--   callback = function()
+--     vim.print("pre")
+--     -- vim.uv.sleep(5000)
+--   end,
+--   pattern = { "*.typ" },
+-- })
+--
+-- vim.api.nvim_create_autocmd("BufWritePre", {
+--   callback = function()
+--     vim.print("post")
+--   end,
+--   pattern = { "*.typ" },
+-- })
